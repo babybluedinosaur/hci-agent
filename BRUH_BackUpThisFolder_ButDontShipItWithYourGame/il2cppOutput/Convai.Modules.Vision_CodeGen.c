@@ -1,0 +1,132 @@
+﻿#include "pch-c.h"
+
+
+#include "codegen/il2cpp-codegen-metadata.h"
+
+
+
+
+
+extern void UnitySourceGeneratedAssemblyMonoScriptTypes_v1_Get_m749CE408E236DDF429B5297F9E2BA2C121D1527E (void);
+extern void UnitySourceGeneratedAssemblyMonoScriptTypes_v1__ctor_m906A47F1D3A46BB87FCB9C4EC3D1326D6AED8F62 (void);
+extern void ConvaiVisionPublisher_get_IsPublishing_m427E78C09271468F39FCFF6DC411C273C7A01628 (void);
+extern void ConvaiVisionPublisher_get_FrameSource_m4526CC049970E2E0259C354FA967A67BC62D834D (void);
+extern void ConvaiVisionPublisher_set_FrameSource_m483ABF12B8C3D3CB403EAA7A210C6F0C6109C01C (void);
+extern void ConvaiVisionPublisher_get_PublishPolicy_m391A38EA08760F47B236B1C080CB275E4E96C041 (void);
+extern void ConvaiVisionPublisher_Awake_mFE5611DF041A357DC7D4BDE4CD6DE4A4008CD6DC (void);
+extern void ConvaiVisionPublisher_OnDisable_mA0356264E3B2596B58AEA4AFEE46F88CD6E57005 (void);
+extern void ConvaiVisionPublisher_OnDestroy_mF92246C96A0512148288BD5ABD237AB676C94FDE (void);
+extern void ConvaiVisionPublisher_OnValidate_m1FB0A6A03E023BE9DD1F8FCD391A6BDD3B0B3E06 (void);
+extern void ConvaiVisionPublisher_get_VideoTrackName_mA06BD3FB291A549E2131C696F0261BF0EF72ACFF (void);
+extern void ConvaiVisionPublisher_Inject_mB7FBC99B8B994113CE43398B6F8D9D9C473B56F3 (void);
+extern void ConvaiVisionPublisher_Inject_m88BC144920D58ECFFF03C9EDBB50843ECBCCA54C (void);
+extern void ConvaiVisionPublisher_SetPublishPolicy_mA8164BCA7CA0714F8BD3C3F1389B3A6ECE392935 (void);
+extern void ConvaiVisionPublisher_EnablePublishing_m7A17A322DBA4B6A5AFC23CFEFE8093EF99281383 (void);
+extern void ConvaiVisionPublisher_ConfigureRuntimeDependencies_mF8826D945EA1CA8E6089BD10AEC2CB9B36199C14 (void);
+extern void ConvaiVisionPublisher_ApplyPublishConfiguration_m98AF8EABD7A93EDC74BBCCE2D98ED31880AF61EF (void);
+extern void ConvaiVisionPublisher_ResolveFrameSource_m1168667D5FA407AFB99E1C7491C366AD80FD653C (void);
+extern void ConvaiVisionPublisher_UsesWebGLCanvasPublishPath_m6A21A6F634E5C6EFC7C7610840BC7D73DFEF4287 (void);
+extern void ConvaiVisionPublisher_UsesWebGLCanvasPublishPath_m755D9E4316CE8C20660EDA62FCD48F2764100F8F (void);
+extern void ConvaiVisionPublisher_get_ModuleId_mB900661EF9418A18CC7FCE37651EDE2FA96849C1 (void);
+extern void ConvaiVisionPublisher_get_DisplayName_m5C358EB78ACCF64C89DB3FBD653EF9DF5034BF03 (void);
+extern void ConvaiVisionPublisher_get_RequiredModules_m0B7DC3ACB565507907BA0C5D43DA7B4FA7A0986B (void);
+extern void ConvaiVisionPublisher_get_RequiredServices_mEB8BF1745379ABB56C54FB7B2AD62FDF45EADE6F (void);
+extern void ConvaiVisionPublisher_get_ProvidedServices_m96778D4EBA9C90BCA61D7422F0208C226F1F55C4 (void);
+extern void ConvaiVisionPublisher_get_IsActive_mBB797569698E39B059180C70759A405FFA9937C8 (void);
+extern void ConvaiVisionPublisher_RegisterAsync_mBD0728EA03B71D1806A19AAF81F8847359497198 (void);
+extern void ConvaiVisionPublisher_StartAsync_m5EF4FA4C36896B54EC75B3A1CE010388423039F2 (void);
+extern void ConvaiVisionPublisher_PauseAsync_m7C1EA7A97D761382640E59A03211199D1424E1CA (void);
+extern void ConvaiVisionPublisher_ResumeAsync_m8FFA81DD4A7590A620BEF404779BE6760F3D6BAC (void);
+extern void ConvaiVisionPublisher_StopAsync_m716CA3781ABA135A4F90DF737AB2CB0074CA1486 (void);
+extern void ConvaiVisionPublisher__ctor_m7E9CA4E1B3B070F1356D8718A21AFC5919575C31 (void);
+static Il2CppMethodPointer s_methodPointers[32] = 
+{
+	UnitySourceGeneratedAssemblyMonoScriptTypes_v1_Get_m749CE408E236DDF429B5297F9E2BA2C121D1527E,
+	UnitySourceGeneratedAssemblyMonoScriptTypes_v1__ctor_m906A47F1D3A46BB87FCB9C4EC3D1326D6AED8F62,
+	ConvaiVisionPublisher_get_IsPublishing_m427E78C09271468F39FCFF6DC411C273C7A01628,
+	ConvaiVisionPublisher_get_FrameSource_m4526CC049970E2E0259C354FA967A67BC62D834D,
+	ConvaiVisionPublisher_set_FrameSource_m483ABF12B8C3D3CB403EAA7A210C6F0C6109C01C,
+	ConvaiVisionPublisher_get_PublishPolicy_m391A38EA08760F47B236B1C080CB275E4E96C041,
+	ConvaiVisionPublisher_Awake_mFE5611DF041A357DC7D4BDE4CD6DE4A4008CD6DC,
+	ConvaiVisionPublisher_OnDisable_mA0356264E3B2596B58AEA4AFEE46F88CD6E57005,
+	ConvaiVisionPublisher_OnDestroy_mF92246C96A0512148288BD5ABD237AB676C94FDE,
+	ConvaiVisionPublisher_OnValidate_m1FB0A6A03E023BE9DD1F8FCD391A6BDD3B0B3E06,
+	ConvaiVisionPublisher_get_VideoTrackName_mA06BD3FB291A549E2131C696F0261BF0EF72ACFF,
+	ConvaiVisionPublisher_Inject_mB7FBC99B8B994113CE43398B6F8D9D9C473B56F3,
+	ConvaiVisionPublisher_Inject_m88BC144920D58ECFFF03C9EDBB50843ECBCCA54C,
+	ConvaiVisionPublisher_SetPublishPolicy_mA8164BCA7CA0714F8BD3C3F1389B3A6ECE392935,
+	ConvaiVisionPublisher_EnablePublishing_m7A17A322DBA4B6A5AFC23CFEFE8093EF99281383,
+	ConvaiVisionPublisher_ConfigureRuntimeDependencies_mF8826D945EA1CA8E6089BD10AEC2CB9B36199C14,
+	ConvaiVisionPublisher_ApplyPublishConfiguration_m98AF8EABD7A93EDC74BBCCE2D98ED31880AF61EF,
+	ConvaiVisionPublisher_ResolveFrameSource_m1168667D5FA407AFB99E1C7491C366AD80FD653C,
+	ConvaiVisionPublisher_UsesWebGLCanvasPublishPath_m6A21A6F634E5C6EFC7C7610840BC7D73DFEF4287,
+	ConvaiVisionPublisher_UsesWebGLCanvasPublishPath_m755D9E4316CE8C20660EDA62FCD48F2764100F8F,
+	ConvaiVisionPublisher_get_ModuleId_mB900661EF9418A18CC7FCE37651EDE2FA96849C1,
+	ConvaiVisionPublisher_get_DisplayName_m5C358EB78ACCF64C89DB3FBD653EF9DF5034BF03,
+	ConvaiVisionPublisher_get_RequiredModules_m0B7DC3ACB565507907BA0C5D43DA7B4FA7A0986B,
+	ConvaiVisionPublisher_get_RequiredServices_mEB8BF1745379ABB56C54FB7B2AD62FDF45EADE6F,
+	ConvaiVisionPublisher_get_ProvidedServices_m96778D4EBA9C90BCA61D7422F0208C226F1F55C4,
+	ConvaiVisionPublisher_get_IsActive_mBB797569698E39B059180C70759A405FFA9937C8,
+	ConvaiVisionPublisher_RegisterAsync_mBD0728EA03B71D1806A19AAF81F8847359497198,
+	ConvaiVisionPublisher_StartAsync_m5EF4FA4C36896B54EC75B3A1CE010388423039F2,
+	ConvaiVisionPublisher_PauseAsync_m7C1EA7A97D761382640E59A03211199D1424E1CA,
+	ConvaiVisionPublisher_ResumeAsync_m8FFA81DD4A7590A620BEF404779BE6760F3D6BAC,
+	ConvaiVisionPublisher_StopAsync_m716CA3781ABA135A4F90DF737AB2CB0074CA1486,
+	ConvaiVisionPublisher__ctor_m7E9CA4E1B3B070F1356D8718A21AFC5919575C31,
+};
+static const int32_t s_InvokerIndices[32] = 
+{
+	29437,
+	17333,
+	16833,
+	17072,
+	13265,
+	16989,
+	17333,
+	17333,
+	17333,
+	17333,
+	17072,
+	3210,
+	13265,
+	13179,
+	13019,
+	3210,
+	17333,
+	17333,
+	29223,
+	27091,
+	17072,
+	17072,
+	17072,
+	17072,
+	17072,
+	16833,
+	5373,
+	5373,
+	5372,
+	11821,
+	11821,
+	17333,
+};
+IL2CPP_EXTERN_C const Il2CppCodeGenModule g_Convai_Modules_Vision_CodeGenModule;
+const Il2CppCodeGenModule g_Convai_Modules_Vision_CodeGenModule = 
+{
+	"Convai.Modules.Vision.dll",
+	32,
+	s_methodPointers,
+	0,
+	NULL,
+	s_InvokerIndices,
+	0,
+	NULL,
+	0,
+	NULL,
+	0,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+	NULL,
+};
