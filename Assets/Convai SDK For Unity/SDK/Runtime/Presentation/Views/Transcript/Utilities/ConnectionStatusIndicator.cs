@@ -1,302 +1,193 @@
-using Convai.Domain.DomainEvents.Session;
-using Convai.Domain.EventSystem;
-using Convai.Domain.Logging;
-using Convai.Runtime.Components;
-using Convai.Runtime.Logging;
-using Convai.Runtime.Room;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Convai.Domain.DomainEvents.Session;
+using Convai.Domain.DomainEvents.Transcript;
+using Convai.Domain.DomainEvents.Participant;
+using Convai.Runtime.Components;
+using Convai.Runtime.Facades;
+using Convai.Domain.DomainEvents.Runtime;
 
-namespace Convai.Runtime.Presentation.Views.Transcript
+public class ConvaiUnifiedStatusIndicator : MonoBehaviour
 {
-    /// <summary>
-    ///     Displays the current Convai session connection status in the UI.
-    ///     Subscribes to SessionStateChanged events via EventHub for decoupled communication.
-    /// </summary>
-    /// <remarks>
-    ///     This component follows the SDK's event-driven architecture pattern.
-    ///     It can be attached to any UI panel that needs to show connection status.
-    ///     Usage:
-    ///     1. Add this component to a GameObject with UI elements
-    ///     2. Assign the statusIndicator (Image) and statusText (TMP_Text) references
-    ///     3. Optionally customize colors for each state
-    ///     The component will automatically:
-    ///     - Query current connection state on start
-    ///     - Subscribe to SessionStateChanged events
-    ///     - Update the UI based on connection state
-    ///     - Unsubscribe on disable to prevent memory leaks
-    /// </remarks>
-    public class ConnectionStatusIndicator : MonoBehaviour
+    [Header("UI")]
+    [SerializeField] private Image statusIndicator;
+    [SerializeField] private TMP_Text statusText;
+
+    [Header("Colors")]
+    [SerializeField] private Color listeningColor = Color.cyan;
+    [SerializeField] private Color thinkingColor  = Color.yellow;
+    [SerializeField] private Color speakingColor  = Color.green;
+    [SerializeField] private Color bufferingColor = new Color(1f, 0.5f, 0f);
+    [SerializeField] private Color errorColor     = Color.red;
+
+    [Header("Messages")]
+    [SerializeField] private string listeningMsg = "Hört zu";
+    [SerializeField] private string thinkingMsg  = "Denkt nach...";
+    [SerializeField] private string speakingMsg  = "Spricht";
+    [SerializeField] private string bufferingMsg = "Lädt...";
+    [SerializeField] private string errorMsg     = "Fehler";
+
+    private ConvaiEvents _events;
+    private SessionState _sessionState = SessionState.Disconnected;
+    private bool _isAISpeaking = false;
+    private bool _isThinking   = false;
+
+    private void Start()
     {
-        [Header("UI References")]
-        [SerializeField]
-        [Tooltip("The circular indicator image that shows connection status color")]
-        private Image statusIndicator;
+        Invoke(nameof(TrySubscribe), 1f);
+        SetUI(bufferingMsg, bufferingColor);
+    }
 
-        [SerializeField] [Tooltip("The text component that displays the connection status message")]
-        private TMP_Text statusText;
+    private void TrySubscribe()
+    {
+        var manager = ConvaiManager.ActiveManager;
+        if (manager == null) return;
 
-        [Header("Status Colors")] [SerializeField] [Tooltip("Color when disconnected from the server")]
-        private Color disconnectedColor = new(0.5f, 0.5f, 0.5f, 1f);
+        try { _events = manager.Events; }
+        catch { return; }
 
-        [SerializeField] [Tooltip("Color when attempting to connect")]
-        private Color connectingColor = new(1f, 0.6f, 0f, 1f);
+        _events.OnSessionStateChanged          += OnSessionStateChanged;
+        _events.OnConnected                    += OnConnected;
+        _events.OnDisconnected                 += OnDisconnected;
 
-        [SerializeField] [Tooltip("Color when successfully connected")]
-        private Color connectedColor = new(0.2f, 0.8f, 0.2f, 1f);
+        _events.OnCharacterSpeechStateChanged  += OnCharacterSpeech;
+        _events.OnCharacterTurnCompleted       += OnCharacterTurnCompleted;
+        _events.OnCharacterTranscriptReceived  += OnCharacterTranscript;
 
-        [SerializeField] [Tooltip("Color when reconnecting after connection loss")]
-        private Color reconnectingColor = new(1f, 0.8f, 0f, 1f);
+        _events.OnFinalUserTranscriptionReceived += OnFinalUserTranscription;
+        _events.OnPlayerTranscriptReceived      += OnPlayerTranscript;
+        _events.OnPlayerSpeakingStateChanged    += OnPlayerSpeaking;
 
-        [SerializeField] [Tooltip("Color when an error occurred")]
-        private Color errorColor = new(0.9f, 0.2f, 0.2f, 1f);
+        _events.OnVadSttStateChanged           += OnVadSttState;
 
-        [Header("Status Messages")] [SerializeField]
-        private string disconnectedMessage = "Disconnected";
+        Refresh();
+    }
 
-        [SerializeField] private string connectingMessage = "Connecting";
-        [SerializeField] private string connectedMessage = "Connected";
-        [SerializeField] private string reconnectingMessage = "Reconnecting";
-        [SerializeField] private string disconnectingMessage = "Disconnecting";
-        [SerializeField] private string errorMessage = "Connection Error";
 
-        [Header("Animation")]
-        [SerializeField]
-        [Tooltip("Enable pulsing animation for transitional states (Connecting, Reconnecting)")]
-        private bool enablePulseAnimation = true;
-
-        [SerializeField] [Tooltip("Speed of the pulse animation")]
-        private float pulseSpeed = 2f;
-
-        [SerializeField] [Tooltip("Minimum alpha value during pulse")]
-        private float pulseMinAlpha = 0.4f;
-
-        private IConvaiRoomConnectionService _connectionService;
-        private SessionState _currentState = SessionState.Disconnected;
-
-        private IEventHub _eventHub;
-        private bool _isPulsing;
-        private bool _isSubscribed;
-        private SubscriptionToken _subscriptionToken;
-
-        private void Start()
+    private void OnSessionStateChanged(SessionStateChanged e)
+    {
+        _sessionState = e.NewState;
+        if (e.NewState == SessionState.Connected)
         {
-            TryResolveDependencies();
-            SubscribeToEvents();
+            _isAISpeaking = false;
+            _isThinking   = false;
         }
+        Refresh();
+    }
 
-        private void Update()
+    private void OnConnected()
+    {
+        _sessionState = SessionState.Connected;
+        _isAISpeaking = false;
+        _isThinking   = false;
+        Refresh();
+    }
+
+    private void OnDisconnected()
+    {
+        _sessionState = SessionState.Disconnected;
+        _isAISpeaking = false;
+        _isThinking   = false;
+        Refresh();
+    }
+
+    private void OnCharacterSpeech(CharacterSpeechStateChanged e)
+    {
+        _isAISpeaking = e.IsSpeaking;
+        if (e.IsSpeaking) _isThinking = false;
+        Refresh();
+    }
+
+    private void OnCharacterTurnCompleted(CharacterTurnCompleted e)
+    {
+        _isAISpeaking = false;
+        _isThinking   = false;
+        Refresh();
+    }
+
+    private void OnCharacterTranscript(CharacterTranscriptReceived e)
+    {
+        _isAISpeaking = true;
+        _isThinking   = false;
+        Refresh();
+    }
+
+    private void OnFinalUserTranscription(FinalUserTranscriptionReceived e)
+    {
+        _isThinking   = true;
+        _isAISpeaking = false;
+        Refresh();
+    }
+
+    private void OnPlayerTranscript(PlayerTranscriptReceived e)
+    {
+        if (e.IsFinal)
         {
-            if (!_isPulsing || statusIndicator == null) return;
-
-            float alpha = Mathf.Lerp(pulseMinAlpha, 1f, (Mathf.Sin(Time.time * pulseSpeed) + 1f) * 0.5f);
-            Color currentColor = statusIndicator.color;
-            statusIndicator.color = new Color(currentColor.r, currentColor.g, currentColor.b, alpha);
+            _isThinking   = true;
+            _isAISpeaking = false;
         }
+        Refresh();
+    }
 
-        private void OnEnable()
+    private void OnPlayerSpeaking(PlayerSpeakingStateChanged e)
+    {
+        if (e.IsSpeaking)
         {
-            TryResolveDependencies();
-            if (_eventHub != null && !_isSubscribed) SubscribeToEvents();
+            _isThinking   = false;
+            _isAISpeaking = false;
         }
+        Refresh();
+    }
 
-        private void OnDisable() => UnsubscribeFromEvents();
+    private void OnVadSttState(VadSttStateChanged e)
+    {
+        // Wenn STT aktiv = AI verarbeitet/denkt
+        _isThinking   = e.IsActive == false;
+        _isAISpeaking = false;
+        Refresh();
+    }
 
-        private void OnDestroy() => UnsubscribeFromEvents();
+    private void Refresh()
+    {
+        if (_sessionState == SessionState.Error)
+        { SetUI(errorMsg, errorColor); return; }
 
-        public void Inject(IEventHub eventHub, IConvaiRoomConnectionService connectionService)
-        {
-            if (_eventHub != eventHub)
-                UnsubscribeFromEvents();
+        if (_sessionState == SessionState.Connecting ||
+            _sessionState == SessionState.Reconnecting ||
+            _sessionState == SessionState.Disconnected)
+        { SetUI(bufferingMsg, bufferingColor); return; }
 
-            _eventHub = eventHub;
-            _connectionService = connectionService;
+        if (_isAISpeaking)
+        { SetUI(speakingMsg, speakingColor); return; }
 
-            if (isActiveAndEnabled)
-                SubscribeToEvents();
-        }
+        if (_isThinking)
+        { SetUI(thinkingMsg, thinkingColor); return; }
 
-        private void TryResolveDependencies()
-        {
-            if (_eventHub != null && _connectionService != null) return;
+        if (_sessionState == SessionState.Connected)
+        { SetUI(listeningMsg, listeningColor); return; }
 
-            ConvaiManager manager = ConvaiManager.ActiveManager;
-            if (manager == null) return;
+        SetUI(bufferingMsg, bufferingColor);
+    }
 
-            manager.TryGetEventHub(out IEventHub eventHub);
-            manager.TryGetRoomConnectionService(out IConvaiRoomConnectionService connectionService);
-            Inject(eventHub, connectionService);
-        }
+    private void SetUI(string msg, Color col)
+    {
+        if (statusText      != null) statusText.text     = msg;
+        if (statusIndicator != null) statusIndicator.color = col;
+    }
 
-        /// <summary>
-        ///     Subscribes to SessionStateChanged events and queries initial state.
-        /// </summary>
-        private void SubscribeToEvents()
-        {
-            if (_isSubscribed) return;
-
-            if (_eventHub == null)
-            {
-                ConvaiLogger.Warning(
-                    "[ConnectionStatusIndicator] IEventHub not available. " +
-                    "Ensure ConvaiManager has initialized before this component.", LogCategory.UI);
-                return;
-            }
-
-            _subscriptionToken = _eventHub.Subscribe<SessionStateChanged>(OnSessionStateChanged);
-            _isSubscribed = true;
-
-            QueryInitialState();
-        }
-
-        /// <summary>
-        ///     Queries the initial connection state from the room connection service.
-        /// </summary>
-        private void QueryInitialState()
-        {
-            if (_connectionService != null)
-            {
-                // Prefer the session state machine over a raw transport connectivity flag.
-                // On WebGL, the transport can be connected before the bot is ready, so IsConnected alone
-                // can prematurely show "Connected".
-                SessionState initialState = _connectionService.CurrentState;
-
-                // Fallback: if session state isn't initialized yet but transport is connected.
-                if (initialState == SessionState.Disconnected && _connectionService.IsConnected)
-                    initialState = SessionState.Connected;
-
-                _currentState = initialState;
-                UpdateUI(_currentState);
-            }
-            else
-            {
-                _currentState = SessionState.Disconnected;
-                UpdateUI(_currentState);
-            }
-        }
-
-        /// <summary>
-        ///     Unsubscribes from events to prevent memory leaks.
-        /// </summary>
-        private void UnsubscribeFromEvents()
-        {
-            if (!_isSubscribed || _eventHub == null) return;
-
-            _eventHub.Unsubscribe(_subscriptionToken);
-            _subscriptionToken = default;
-            _isSubscribed = false;
-        }
-
-        /// <summary>
-        ///     Handles SessionStateChanged events from the EventHub.
-        /// </summary>
-        /// <param name="eventData">The session state change event data.</param>
-        private void OnSessionStateChanged(SessionStateChanged eventData)
-        {
-            _currentState = eventData.NewState;
-            UpdateUI(_currentState);
-        }
-
-        /// <summary>
-        ///     Updates the UI elements based on the current session state.
-        /// </summary>
-        /// <param name="state">The current session state.</param>
-        private void UpdateUI(SessionState state)
-        {
-            Color targetColor = GetColorForState(state);
-            string message = GetMessageForState(state);
-            bool shouldPulse = state.IsTransitioning() && enablePulseAnimation;
-
-            if (statusIndicator != null)
-                statusIndicator.color = targetColor;
-            else
-                ConvaiLogger.Warning("[ConnectionStatusIndicator] statusIndicator is not assigned!", LogCategory.UI);
-
-            if (statusText != null)
-                statusText.text = message;
-            else
-                ConvaiLogger.Warning("[ConnectionStatusIndicator] statusText is not assigned!", LogCategory.UI);
-
-            _isPulsing = shouldPulse;
-
-            if (!_isPulsing && statusIndicator != null)
-            {
-                Color color = statusIndicator.color;
-                statusIndicator.color = new Color(color.r, color.g, color.b, 1f);
-            }
-        }
-
-        /// <summary>
-        ///     Gets the appropriate color for the given session state.
-        /// </summary>
-        /// <param name="state">The session state.</param>
-        /// <returns>The color to display for this state.</returns>
-        private Color GetColorForState(SessionState state)
-        {
-            return state switch
-            {
-                SessionState.Disconnected => disconnectedColor,
-                SessionState.Connecting => connectingColor,
-                SessionState.Connected => connectedColor,
-                SessionState.Reconnecting => reconnectingColor,
-                SessionState.Disconnecting => disconnectedColor,
-                SessionState.Error => errorColor,
-                _ => disconnectedColor
-            };
-        }
-
-        /// <summary>
-        ///     Gets the appropriate message for the given session state.
-        /// </summary>
-        /// <param name="state">The session state.</param>
-        /// <returns>The message to display for this state.</returns>
-        private string GetMessageForState(SessionState state)
-        {
-            return state switch
-            {
-                SessionState.Disconnected => disconnectedMessage,
-                SessionState.Connecting => connectingMessage,
-                SessionState.Connected => connectedMessage,
-                SessionState.Reconnecting => reconnectingMessage,
-                SessionState.Disconnecting => disconnectingMessage,
-                SessionState.Error => errorMessage,
-                _ => disconnectedMessage
-            };
-        }
-
-        /// <summary>
-        ///     Manually sets the connection state (useful for testing or override scenarios).
-        /// </summary>
-        /// <param name="state">The state to display.</param>
-        public void SetState(SessionState state)
-        {
-            _currentState = state;
-            UpdateUI(state);
-        }
-
-        /// <summary>
-        ///     Forces a refresh of the connection state from the service.
-        /// </summary>
-        public void RefreshState() => QueryInitialState();
-
-#if UNITY_EDITOR
-        private void OnValidate()
-        {
-            if (statusIndicator != null && !UnityEngine.Application.isPlaying) UpdateUI(_currentState);
-        }
-
-        [ContextMenu("Test - Show Connecting")]
-        private void TestShowConnecting() => SetState(SessionState.Connecting);
-
-        [ContextMenu("Test - Show Connected")]
-        private void TestShowConnected() => SetState(SessionState.Connected);
-
-        [ContextMenu("Test - Show Disconnected")]
-        private void TestShowDisconnected() => SetState(SessionState.Disconnected);
-
-        [ContextMenu("Test - Show Error")]
-        private void TestShowError() => SetState(SessionState.Error);
-#endif
+    private void OnDestroy()
+    {
+        if (_events == null) return;
+        _events.OnSessionStateChanged           -= OnSessionStateChanged;
+        _events.OnConnected                     -= OnConnected;
+        _events.OnDisconnected                  -= OnDisconnected;
+        _events.OnCharacterSpeechStateChanged   -= OnCharacterSpeech;
+        _events.OnCharacterTurnCompleted        -= OnCharacterTurnCompleted;
+        _events.OnCharacterTranscriptReceived   -= OnCharacterTranscript;
+        _events.OnFinalUserTranscriptionReceived -= OnFinalUserTranscription;
+        _events.OnPlayerTranscriptReceived      -= OnPlayerTranscript;
+        _events.OnPlayerSpeakingStateChanged    -= OnPlayerSpeaking;
+        _events.OnVadSttStateChanged            -= OnVadSttState;
     }
 }

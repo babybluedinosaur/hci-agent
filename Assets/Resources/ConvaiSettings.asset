@@ -12,13 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8ee72f77f95ef470ca9bda1cee186ec1, type: 3}
   m_Name: ConvaiSettings
   m_EditorClassIdentifier: Convai.Runtime::Convai.Runtime.ConvaiSettings
-  _apiKey: 4d3c3be1e3a384d400b299dacf469058
+  _apiKey: 57d336ed0dfd3c159c0a9b5857179875
   _serverUrl: https://live.convai.com
   _playerName: 
   _defaultMicrophoneIndex: 0
   _connectionTimeout: 30
   _nativeRuntimeMode: 1
-  _globalLogLevel: 3
+  _globalLogLevel: 0
   _includeStackTraces: 1
   _coloredOutput: 1
   _categoryOverrides: []

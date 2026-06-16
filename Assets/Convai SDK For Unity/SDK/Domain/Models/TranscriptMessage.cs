@@ -193,7 +193,7 @@ namespace Convai.Domain.Models
         {
             return new TranscriptMessage(
                 playerId ?? "local-player",
-                displayName ?? "You",
+                "Ich",
                 text,
                 isFinal,
                 DateTime.UtcNow,

@@ -8,11 +8,14 @@ EditorBuildSettings:
   - enabled: 0
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 0
+    path: Assets/Convai SDK For Unity/Samples/LipSyncSample/Scenes/Active.unity
+    guid: 09bc886a934400332a5cabd2b341cbec
   - enabled: 1
-    path: Assets/Convai SDK For Unity/Samples/LipSyncSample/Scenes/LipSync Sample
-      -VR.unity
-    guid: 86602a07ae841ffc981418cfa3e579d2
+    path: Assets/Convai SDK For Unity/Samples/LipSyncSample/Scenes/Passive.unity
+    guid: a934dd4ed1cad4023ae38c3d66ef6a8d
   m_configObjects:
+    com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
     com.unity.xr.management.loader_settings: {fileID: 11400000, guid: 32dd443d85ea5cbe996e968072b1d31c, type: 2}
     com.unity.xr.openxr.settings4: {fileID: 11400000, guid: f8705561a9965556d9e8051d77a9ed8f, type: 2}

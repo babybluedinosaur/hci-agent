@@ -7,6 +7,7 @@ public class ConvaiLetterInjector : MonoBehaviour
 {
     [TextArea(3, 10)]
     public string message = "Hello, this is a test letter.";
+    public bool isActive = true;
 
     private IConvaiRoomConnectionService _connection;
 
@@ -59,7 +60,7 @@ public class ConvaiLetterInjector : MonoBehaviour
         bool sent = _connection.UpdateDynamicContext(
             message,
             "replace",
-            "true"
+            isActive ? "true" : "false"
         );
 
         Debug.Log("Convai Sent = " + sent);
